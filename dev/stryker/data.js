@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795358138106,
+  "lastUpdate": 1795933582650,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "Mutation score": [
@@ -210,6 +210,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/1a2c4cac26043e1f63d9df8b16edea37f8a64f5e"
         },
         "date": 1795358132814,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.Mail.Tests.Unit)",
+            "value": 93.69,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "602bb5f47c955f7b682f6068e78a80e811645b49",
+          "message": "docs(reproducible-build): describe the Ubuntu gate and the SHA256SUMS/BUILD-MANIFEST assets (#413) (#461)\n\nCloses #413\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-28T19:06:18Z",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/602bb5f47c955f7b682f6068e78a80e811645b49"
+        },
+        "date": 1795933577738,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
