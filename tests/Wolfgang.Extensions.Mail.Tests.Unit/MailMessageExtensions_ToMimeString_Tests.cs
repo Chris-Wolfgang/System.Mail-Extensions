@@ -159,4 +159,29 @@ public class MailMessageExtensions_ToMimeString_Tests
 
         Assert.Contains("Cc: cc@example.com\r\n", mime);
     }
+
+
+
+    // ---------- Not SMTP-encoded for transport ----------
+
+    // .NET (Core) only. On .NET Framework the only MailWriter constructor is MailWriter(Stream),
+    // which always dot-stuffs, so ToMimeString writes ".second line" as "..second line" there.
+#if !NETFRAMEWORK
+    [Fact]
+    public void ToMimeString_when_a_body_line_starts_with_a_dot_does_not_dot_stuff_it()
+    {
+        // The MailWriter is created with encodeForTransport: false. With true it would apply
+        // SMTP dot-stuffing (RFC 5321 4.5.2) and write a leading "." as "..", which is wire
+        // framing, not EML content.
+        using var msg = new MailMessage("from@example.com", "to@example.com");
+        msg.Subject = "Dots";
+        msg.Body = "first line\r\n.second line";
+        msg.BodyTransferEncoding = System.Net.Mime.TransferEncoding.SevenBit;
+
+        var mime = msg.ToMimeString();
+
+        Assert.Contains("\r\n.second line", mime);
+        Assert.DoesNotContain("..second line", mime);
+    }
+#endif
 }
