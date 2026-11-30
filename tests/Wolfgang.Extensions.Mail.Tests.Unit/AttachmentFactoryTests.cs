@@ -91,6 +91,20 @@ public class AttachmentFactoryTests
 
 
     [Fact]
+    public void FromBase64_when_fileName_is_null_and_content_is_invalid_throws_ArgumentNullException_before_decoding()
+    {
+        // The fileName guard runs before Convert.FromBase64String, so a null fileName is
+        // reported as such even when the content would not decode.
+        var ex = Assert.Throws<ArgumentNullException>
+        (
+            () => AttachmentFactory.FromBase64("not-valid-base64!!!", null!)
+        );
+        Assert.Equal("fileName", ex.ParamName);
+    }
+
+
+
+    [Fact]
     public void FromBase64_when_valid_creates_attachment_with_decoded_content()
     {
         var original = new byte[] { 10, 20, 30 };
