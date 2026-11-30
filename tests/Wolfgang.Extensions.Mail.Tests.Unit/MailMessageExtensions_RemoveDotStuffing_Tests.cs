@@ -5,8 +5,9 @@ using Assert = Xunit.Assert;
 
 namespace Wolfgang.Extensions.Mail.Tests.Unit;
 
-// RemoveDotStuffing runs inside ToMimeString only on .NET Framework, where MailWriter always
-// dot-stuffs. These tests call it directly so it is exercised (and measured) on every target.
+#if NETFRAMEWORK
+// RemoveDotStuffing exists only in the library builds that can run on .NET Framework, where
+// MailWriter always dot-stuffs. These tests call it directly on the .NET Framework targets.
 public class MailMessageExtensions_RemoveDotStuffing_Tests
 {
     [Theory]
@@ -62,3 +63,4 @@ public class MailMessageExtensions_RemoveDotStuffing_Tests
         return Encoding.ASCII.GetString(buffer, 0, length);
     }
 }
+#endif

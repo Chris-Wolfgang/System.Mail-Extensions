@@ -215,10 +215,17 @@ public static class MailMessageExtensions
             dotStuffed = SerializeToMimeStream(source, wrapper);
         }
 
-        // .NET Framework's MailWriter always applies SMTP dot-stuffing; undo it in place so the
-        // output matches .NET, where the writer is created with encodeForTransport: false.
         var buffer = stream.GetBuffer();
-        var length = dotStuffed ? RemoveDotStuffing(buffer, (int)stream.Length) : (int)stream.Length;
+        var length = (int)stream.Length;
+#if NETFRAMEWORK || NETSTANDARD2_0
+        // Only .NET Framework's MailWriter dot-stuffs (it has no encodeForTransport: false
+        // overload), so only the builds that can run there carry the undo. The netstandard2.0
+        // build can also run on .NET, so the runtime flag still decides.
+        if (dotStuffed)
+        {
+            length = RemoveDotStuffing(buffer, length);
+        }
+#endif
 
         return Encoding.UTF8.GetString(buffer, 0, length);
     }
@@ -808,6 +815,7 @@ public static class MailMessageExtensions
 
 
 
+#if NETFRAMEWORK || NETSTANDARD2_0
     /// <summary>
     /// Undoes SMTP dot-stuffing (RFC 5321 section 4.5.2) in place: removes one leading
     /// <c>.</c> from every CRLF-delimited line that starts with <c>..</c>.
@@ -849,6 +857,7 @@ public static class MailMessageExtensions
 
         return write;
     }
+#endif
 
 
 
