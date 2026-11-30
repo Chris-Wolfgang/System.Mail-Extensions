@@ -617,6 +617,92 @@ public class EmlParserTests
 
 
 
+    // ---------- Parameter names are case-insensitive (RFC 2045 5.1) ----------
+
+    [Fact]
+    public void Parse_when_boundary_parameter_name_is_upper_case_splits_the_multipart_body()
+    {
+        var eml = BuildEml
+        (
+            "From: sender@example.com",
+            "To: to@example.com",
+            "Content-Type: multipart/mixed; BOUNDARY=\"B\"",
+            "",
+            "--B",
+            "Content-Type: text/plain",
+            "",
+            "Plain text body",
+            "--B--"
+        );
+
+        using var msg = EmlParser.Parse(eml);
+
+        Assert.Equal("Plain text body", msg.Body);
+    }
+
+
+
+    [Fact]
+    public void Parse_when_filename_parameter_name_is_upper_case_names_the_attachment()
+    {
+        var attachmentContent = Convert.ToBase64String(new byte[] { 1, 2, 3 });
+        var eml = BuildEml
+        (
+            "From: sender@example.com",
+            "To: to@example.com",
+            "Content-Type: multipart/mixed; boundary=\"B\"",
+            "",
+            "--B",
+            "Content-Type: text/plain",
+            "",
+            "Body",
+            "--B",
+            "Content-Type: application/octet-stream",
+            "Content-Disposition: attachment; FILENAME=\"upper.bin\"",
+            "Content-Transfer-Encoding: base64",
+            "",
+            attachmentContent,
+            "--B--"
+        );
+
+        using var msg = EmlParser.Parse(eml);
+
+        Assert.Single(msg.Attachments);
+        Assert.Equal("upper.bin", msg.Attachments[0].Name);
+    }
+
+
+
+    [Fact]
+    public void Parse_when_name_parameter_name_is_upper_case_names_the_attachment()
+    {
+        var attachmentContent = Convert.ToBase64String(new byte[] { 1, 2, 3 });
+        var eml = BuildEml
+        (
+            "From: sender@example.com",
+            "To: to@example.com",
+            "Content-Type: multipart/mixed; boundary=\"B\"",
+            "",
+            "--B",
+            "Content-Type: text/plain",
+            "",
+            "Body",
+            "--B",
+            "Content-Type: application/octet-stream; NAME=\"upper.bin\"",
+            "Content-Transfer-Encoding: base64",
+            "",
+            attachmentContent,
+            "--B--"
+        );
+
+        using var msg = EmlParser.Parse(eml);
+
+        Assert.Single(msg.Attachments);
+        Assert.Equal("upper.bin", msg.Attachments[0].Name);
+    }
+
+
+
     // ---------- Helpers ----------
 
     private static string BuildEml

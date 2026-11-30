@@ -48,4 +48,19 @@ public class EmlParserAddressListSplitTests
             address => string.Equals(address.Address, "d@example.com", System.StringComparison.Ordinal)
         );
     }
+
+
+
+    [Fact]
+    public void ParseWithDiagnostics_when_list_has_an_empty_element_skips_it_without_an_issue()
+    {
+        var result = EmlParser.ParseWithDiagnostics
+        (
+            "From: f@example.com\r\nTo: a@example.com, , b@example.com\r\n\r\nBody"
+        );
+        using var msg = result.Message;
+
+        Assert.Equal(2, msg.To.Count);
+        Assert.Empty(result.Issues);
+    }
 }

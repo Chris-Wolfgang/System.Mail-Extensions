@@ -220,6 +220,16 @@ public class EmlParserContractTests
 
 
     [Fact]
+    public void Parse_with_options_when_emlContent_is_null_names_the_parameter()
+    {
+        var ex = Assert.Throws<ArgumentNullException>(() => EmlParser.Parse(null!, new EmlParserOptions()));
+
+        Assert.Equal("emlContent", ex.ParamName);
+    }
+
+
+
+    [Fact]
     public void ParseFile_with_options_when_arguments_are_null_names_the_parameter()
     {
         var pathEx = Assert.Throws<ArgumentNullException>(() => EmlParser.ParseFile(null!, new EmlParserOptions()));
