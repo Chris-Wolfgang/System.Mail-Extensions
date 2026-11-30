@@ -80,6 +80,20 @@
 
 
 
+  <!-- coverlet.collector writes its source-root mapping (needed to find sources in the
+       deterministic CI build) from @(AnnotatedProjects) and their NearestTargetFramework. A
+       reference with SetTargetFramework skips that negotiation and never enters AnnotatedProjects,
+       so no mapping file is written and coverlet instruments nothing ("pdb without any local
+       source files"). Add the forced reference, with its target framework, before coverlet's
+       ReferencedPathMaps target reads the list. -->
+  <Target Name="SetForcedReferenceNearestTargetFramework" DependsOnTargets="ResolveProjectReferences" BeforeTargets="ReferencedPathMaps">
+    <ItemGroup>
+      <AnnotatedProjects Include="@(ProjectReference->'%(FullPath)')" Condition="'%(ProjectReference.SetTargetFramework)' != ''" NearestTargetFramework="netstandard2.0" />
+    </ItemGroup>
+  </Target>
+
+
+
   <!-- Analyzer PackageReferences are centralized in Directory.Build.props -->
 
 </Project>

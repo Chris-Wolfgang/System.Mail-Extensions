@@ -5,10 +5,12 @@ using Assert = Xunit.Assert;
 
 namespace Wolfgang.Extensions.Mail.Tests.Unit;
 
-#if NETFRAMEWORK || LIBRARY_BUILD_NETSTANDARD2_0
+#if NETFRAMEWORK
 // RemoveDotStuffing exists only in the library builds that can run on .NET Framework (net462 and
 // netstandard2.0), where MailWriter always dot-stuffs. These tests call it directly on the .NET
-// Framework targets, and on every target of Tests.NetStandard20, which loads the netstandard2.0 build.
+// Framework targets: in Tests.Unit against the net462 build, in Tests.NetStandard20 against the
+// netstandard2.0 build. Not on Tests.NetStandard20's .NET targets: ReSharper InspectCode ignores
+// SetTargetFramework and resolves those against the net8.0+ build, which has no RemoveDotStuffing.
 public class MailMessageExtensions_RemoveDotStuffing_Tests
 {
     [Theory]
