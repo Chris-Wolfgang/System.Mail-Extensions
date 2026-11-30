@@ -5,9 +5,10 @@ using Assert = Xunit.Assert;
 
 namespace Wolfgang.Extensions.Mail.Tests.Unit;
 
-#if NETFRAMEWORK
-// RemoveDotStuffing exists only in the library builds that can run on .NET Framework, where
-// MailWriter always dot-stuffs. These tests call it directly on the .NET Framework targets.
+#if NETFRAMEWORK || LIBRARY_BUILD_NETSTANDARD2_0
+// RemoveDotStuffing exists only in the library builds that can run on .NET Framework (net462 and
+// netstandard2.0), where MailWriter always dot-stuffs. These tests call it directly on the .NET
+// Framework targets, and on every target of Tests.NetStandard20, which loads the netstandard2.0 build.
 public class MailMessageExtensions_RemoveDotStuffing_Tests
 {
     [Theory]
@@ -49,6 +50,38 @@ public class MailMessageExtensions_RemoveDotStuffing_Tests
         Assert.Equal
         (
             "a\r\n.b",
+            Encoding.ASCII.GetString(buffer, 0, length)
+        );
+    }
+
+
+
+    [Fact]
+    public void UndoDotStuffing_when_dotStuffed_is_true_removes_the_stuffing()
+    {
+        var buffer = Encoding.ASCII.GetBytes("a\r\n..b");
+
+        var length = MailMessageExtensions.UndoDotStuffing(buffer, buffer.Length, dotStuffed: true);
+
+        Assert.Equal
+        (
+            "a\r\n.b",
+            Encoding.ASCII.GetString(buffer, 0, length)
+        );
+    }
+
+
+
+    [Fact]
+    public void UndoDotStuffing_when_dotStuffed_is_false_leaves_data_unchanged()
+    {
+        var buffer = Encoding.ASCII.GetBytes("a\r\n..b");
+
+        var length = MailMessageExtensions.UndoDotStuffing(buffer, buffer.Length, dotStuffed: false);
+
+        Assert.Equal
+        (
+            "a\r\n..b",
             Encoding.ASCII.GetString(buffer, 0, length)
         );
     }

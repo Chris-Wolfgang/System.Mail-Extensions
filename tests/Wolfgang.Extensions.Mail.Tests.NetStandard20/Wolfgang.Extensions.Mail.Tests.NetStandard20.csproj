@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Tests the library's netstandard2.0 build, which no other test project loads: NuGet's
+         nearest-framework rule gives Tests.Unit the net462 build on net4x, netstandard2.1 on
+         net5.0-net7.0 and the net8.0+ builds on net8.0+. The netstandard2.0 build runs on both
+         .NET Framework and .NET, and carries code the other builds do not (the ToMimeString
+         dot-stuffing undo, the synchronous ParseFileAsync read), so it is tested on both:
+         net462/net48 on the Windows stage, net8.0/net10.0 on every stage (coverage-gated on Linux).
+         The ProjectReference below forces the netstandard2.0 build for every TFM. -->
+    <TargetFrameworks>net462;net48;net8.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <Copyright>Copyright 2026 Chris Wolfgang</Copyright>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+    <!-- Lets the shared Tests.Unit files below know they run against the netstandard2.0 build. -->
+    <DefineConstants>$(DefineConstants);LIBRARY_BUILD_NETSTANDARD2_0</DefineConstants>
+  </PropertyGroup>
+
+
+
+  <!-- NU1701 (package restored for a different framework) is expected only on the
+       .NET Framework slots, so the suppression is scoped to them. -->
+  <PropertyGroup Condition="$(TargetFramework.StartsWith('net4'))">
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+
+
+  <!-- All TFMs: xunit v2 + coverlet -->
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.assert" Version="2.9.3" />
+    <PackageReference Include="xunit.extensibility.core" Version="2.9.3" />
+  </ItemGroup>
+
+
+
+  <!-- .NET Framework 4.x: the last 2.x runner (3.x supports only net8.0+) and the pinned
+       older Test.Sdk, as in Tests.Unit. -->
+  <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" allowedVersions="(,3.0.0)">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="[17.13.0]" />
+  </ItemGroup>
+
+
+
+  <!-- .NET 8.0+: runner 3.x and the latest Test.Sdk -->
+  <ItemGroup Condition="!$(TargetFramework.StartsWith('net4'))">
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+  </ItemGroup>
+
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Wolfgang.Extensions.Mail\Wolfgang.Extensions.Mail.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+
+
+  <!-- Shared with Tests.Unit (linked, not copied), so both projects always run the same tests. -->
+  <ItemGroup>
+    <Compile Include="..\Wolfgang.Extensions.Mail.Tests.Unit\LibraryBuildTargetFrameworkTests.cs" Link="Shared\LibraryBuildTargetFrameworkTests.cs" />
+    <Compile Include="..\Wolfgang.Extensions.Mail.Tests.Unit\MailMessageExtensions_RemoveDotStuffing_Tests.cs" Link="Shared\MailMessageExtensions_RemoveDotStuffing_Tests.cs" />
+    <Compile Include="..\Wolfgang.Extensions.Mail.Tests.Unit\MailMessageExtensions_ToMimeString_Tests.cs" Link="Shared\MailMessageExtensions_ToMimeString_Tests.cs" />
+  </ItemGroup>
+
+
+
+  <!-- Analyzer PackageReferences are centralized in Directory.Build.props -->
+
+</Project>

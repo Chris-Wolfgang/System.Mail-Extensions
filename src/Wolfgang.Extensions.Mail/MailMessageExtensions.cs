@@ -221,10 +221,7 @@ public static class MailMessageExtensions
         // Only .NET Framework's MailWriter dot-stuffs (it has no encodeForTransport: false
         // overload), so only the builds that can run there carry the undo. The netstandard2.0
         // build can also run on .NET, so the runtime flag still decides.
-        if (dotStuffed)
-        {
-            length = RemoveDotStuffing(buffer, length);
-        }
+        length = UndoDotStuffing(buffer, length, dotStuffed);
 #endif
 
         return Encoding.UTF8.GetString(buffer, 0, length);
@@ -816,6 +813,29 @@ public static class MailMessageExtensions
 
 
 #if NETFRAMEWORK || NETSTANDARD2_0
+    /// <summary>
+    /// Calls <see cref="RemoveDotStuffing"/> when the writer dot-stuffed the output.
+    /// </summary>
+    /// <param name="buffer">The bytes to rewrite. Only the first <paramref name="length"/> are read.</param>
+    /// <param name="length">The number of bytes in <paramref name="buffer"/> that hold data.</param>
+    /// <param name="dotStuffed"><see langword="true"/> when the legacy <c>MailWriter(Stream)</c> wrote <paramref name="buffer"/>.</param>
+    /// <returns>The number of bytes that hold data after the rewrite.</returns>
+    // A separate method so both outcomes are measured: the netstandard2.0 build's coverage run is
+    // on .NET, where the writer never dot-stuffs, so ToMimeString itself only ever passes false there.
+    internal static int UndoDotStuffing
+    (
+        byte[] buffer,
+        int length,
+        bool dotStuffed
+    )
+    {
+        return dotStuffed
+            ? RemoveDotStuffing(buffer, length)
+            : length;
+    }
+
+
+
     /// <summary>
     /// Undoes SMTP dot-stuffing (RFC 5321 section 4.5.2) in place: removes one leading
     /// <c>.</c> from every CRLF-delimited line that starts with <c>..</c>.
