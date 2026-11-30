@@ -151,7 +151,8 @@ public static class MailMessageExtensions
     /// <remarks>
     /// The output is the message only: Bcc recipients are not written, and neither is the SMTP
     /// pickup-directory envelope (<c>X-Sender</c> / <c>X-Receiver</c>). Non-ASCII header values are
-    /// RFC 2047-encoded.
+    /// RFC 2047-encoded. Lines are not SMTP dot-stuffed on any target framework: a line that starts
+    /// with <c>.</c> is written as is.
     /// <para>
     /// The text is what <see cref="System.Net.Mail.SmtpClient"/> would send for the same message,
     /// quirks included. One of them: an ASCII display name is written inside quotes without escaping a
@@ -208,12 +209,18 @@ public static class MailMessageExtensions
         // close so the MemoryStream stays readable, letting GetBuffer avoid
         // the full extra copy ToArray would make. The buffer never escapes
         // this method.
+        bool dotStuffed;
         using (var wrapper = new NonClosingStreamWrapper(stream))
         {
-            SerializeToMimeStream(source, wrapper);
+            dotStuffed = SerializeToMimeStream(source, wrapper);
         }
 
-        return Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length);
+        // .NET Framework's MailWriter always applies SMTP dot-stuffing; undo it in place so the
+        // output matches .NET, where the writer is created with encodeForTransport: false.
+        var buffer = stream.GetBuffer();
+        var length = dotStuffed ? RemoveDotStuffing(buffer, (int)stream.Length) : (int)stream.Length;
+
+        return Encoding.UTF8.GetString(buffer, 0, length);
     }
 
 
@@ -454,7 +461,7 @@ public static class MailMessageExtensions
 #if NET7_0_OR_GREATER
     [RequiresDynamicCode("Uses reflection-based invocation incompatible with Native AOT.")]
 #endif
-    private static void SerializeToMimeStream
+    private static bool SerializeToMimeStream
     (
         MailMessage source,
         Stream stream
@@ -467,7 +474,7 @@ public static class MailMessageExtensions
             "This runtime version may not support MIME serialization via reflection."
         );
 
-        var mailWriter = CreateMailWriter(mailWriterType, stream);
+        var mailWriter = CreateMailWriter(mailWriterType, stream, out var dotStuffed);
 
         try
         {
@@ -483,6 +490,8 @@ public static class MailMessageExtensions
 
             closeMethod?.Invoke(mailWriter, Array.Empty<object>());
         }
+
+        return dotStuffed;
     }
 #pragma warning restore S3011
 
@@ -740,7 +749,8 @@ public static class MailMessageExtensions
     private static object CreateMailWriter
     (
         Type mailWriterType,
-        Stream stream
+        Stream stream,
+        out bool dotStuffed
     )
     {
         // Try 2-parameter constructor first (net6.0+): MailWriter(Stream, bool)
@@ -752,7 +762,10 @@ public static class MailMessageExtensions
             modifiers: null
         );
 
-        // net462 has only MailWriter(Stream); see CreateLegacyMailWriter.
+        // net462 has only MailWriter(Stream); see CreateLegacyMailWriter. That writer always
+        // dot-stuffs, which the caller undoes with RemoveDotStuffing.
+        dotStuffed = ctor == null;
+
         return ctor != null
             ? ctor.Invoke(new object[] { stream, false })
             : CreateLegacyMailWriter(mailWriterType, stream);
@@ -792,6 +805,50 @@ public static class MailMessageExtensions
         return legacyCtor.Invoke(new object[] { stream });
     }
 #pragma warning restore S3011
+
+
+
+    /// <summary>
+    /// Undoes SMTP dot-stuffing (RFC 5321 section 4.5.2) in place: removes one leading
+    /// <c>.</c> from every CRLF-delimited line that starts with <c>..</c>.
+    /// </summary>
+    /// <param name="buffer">The bytes to rewrite. Only the first <paramref name="length"/> are read.</param>
+    /// <param name="length">The number of bytes in <paramref name="buffer"/> that hold data.</param>
+    /// <returns>The number of bytes that hold data after the rewrite.</returns>
+    // Dot-stuffing doubles a leading "." on every line, so a stuffed line always starts with
+    // "..", and dropping one dot restores it. Lines that don't start with "." are unchanged.
+    // The rewrite only ever shrinks the data, so it compacts in place without allocating.
+    internal static int RemoveDotStuffing
+    (
+        byte[] buffer,
+        int length
+    )
+    {
+        const byte dot = (byte)'.';
+        const byte carriageReturn = (byte)'\r';
+        const byte lineFeed = (byte)'\n';
+
+        var write = 0;
+        var atLineStart = true;
+        var previousWasCarriageReturn = false;
+
+        for (var read = 0; read < length; read++)
+        {
+            var current = buffer[read];
+            var isStuffingDot = atLineStart && current == dot && read + 1 < length && buffer[read + 1] == dot;
+
+            atLineStart = previousWasCarriageReturn && current == lineFeed;
+            previousWasCarriageReturn = current == carriageReturn;
+
+            if (!isStuffingDot)
+            {
+                buffer[write] = current;
+                write++;
+            }
+        }
+
+        return write;
+    }
 
 
 
