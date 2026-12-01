@@ -164,9 +164,8 @@ public class MailMessageExtensions_ToMimeString_Tests
 
     // ---------- Not SMTP-encoded for transport ----------
 
-    // .NET (Core) only. On .NET Framework the only MailWriter constructor is MailWriter(Stream),
-    // which always dot-stuffs, so ToMimeString writes ".second line" as "..second line" there.
-#if !NETFRAMEWORK
+    // Runs on every target framework. On .NET Framework the only MailWriter constructor is
+    // MailWriter(Stream), which always dot-stuffs; ToMimeString undoes that so the output matches .NET.
     [Fact]
     public void ToMimeString_when_a_body_line_starts_with_a_dot_does_not_dot_stuff_it()
     {
@@ -183,5 +182,71 @@ public class MailMessageExtensions_ToMimeString_Tests
         Assert.Contains("\r\n.second line", mime);
         Assert.DoesNotContain("..second line", mime);
     }
-#endif
+
+
+
+    [Fact]
+    public void ToMimeString_when_a_body_line_starts_with_two_dots_keeps_exactly_two_dots()
+    {
+        using var msg = new MailMessage("from@example.com", "to@example.com");
+        msg.Subject = "Dots";
+        msg.Body = "first line\r\n..second line";
+        msg.BodyTransferEncoding = System.Net.Mime.TransferEncoding.SevenBit;
+
+        var mime = msg.ToMimeString();
+
+        Assert.Contains("\r\n..second line", mime);
+        Assert.DoesNotContain("...second line", mime);
+    }
+
+
+
+    [Fact]
+    public void ToMimeString_when_a_body_line_is_a_lone_dot_keeps_a_single_dot()
+    {
+        using var msg = new MailMessage("from@example.com", "to@example.com");
+        msg.Subject = "Dots";
+        msg.Body = "first line\r\n.\r\nlast line";
+        msg.BodyTransferEncoding = System.Net.Mime.TransferEncoding.SevenBit;
+
+        var mime = msg.ToMimeString();
+
+        Assert.Contains("first line\r\n.\r\nlast line", mime);
+        Assert.DoesNotContain("\r\n..\r\n", mime);
+    }
+
+
+
+    [Fact]
+    public void ToMimeString_when_message_has_attachment_and_alternate_view_does_not_dot_stuff_any_part()
+    {
+        using var msg = new MailMessage("from@example.com", "to@example.com");
+        msg.Subject = "Dots";
+        msg.Body = ".body line";
+        msg.BodyTransferEncoding = System.Net.Mime.TransferEncoding.SevenBit;
+
+        var view = AlternateView.CreateAlternateViewFromString
+        (
+            "<p>html</p>\r\n.view line",
+            null,
+            "text/html"
+        );
+        view.TransferEncoding = System.Net.Mime.TransferEncoding.SevenBit;
+        msg.AlternateViews.Add(view);
+
+        var attachment = Attachment.CreateAttachmentFromString
+        (
+            "first\r\n.attachment line",
+            "notes.txt"
+        );
+        attachment.TransferEncoding = System.Net.Mime.TransferEncoding.SevenBit;
+        msg.Attachments.Add(attachment);
+
+        var mime = msg.ToMimeString();
+
+        Assert.Contains("\r\n.body line", mime);
+        Assert.Contains("\r\n.view line", mime);
+        Assert.Contains("\r\n.attachment line", mime);
+        Assert.DoesNotContain("\r\n..", mime);
+    }
 }
