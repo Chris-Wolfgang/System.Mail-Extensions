@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1794699794133,
+  "lastUpdate": 1796084097654,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -1800,6 +1800,126 @@ window.BENCHMARK_DATA = {
             "value": 4513.443323771159,
             "unit": "ns",
             "range": "± 72.1392779438049"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1e8ba7945374c295e63db2ad8d8ad3ee29d4050e",
+          "message": "fix(mime): undo SMTP dot-stuffing in ToMimeString on .NET Framework (#469)\n\n* fix(mime): undo SMTP dot-stuffing in ToMimeString on .NET Framework (#468)\n\n.NET Framework's only MailWriter constructor, MailWriter(Stream), always\ndot-stuffs, so a body line starting with \".\" came out with an extra \".\".\nWhen that constructor is used, ToMimeString now removes one leading \".\"\nfrom every CRLF line that starts with \"..\", in place in the MemoryStream\nbuffer, so the output matches .NET (MailWriter(Stream, false)).\n\nThe #466 test no longer needs its #if !NETFRAMEWORK guard.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* refactor(mime): compile the dot-stuffing undo only into .NET Framework-capable builds\n\nReview feedback on #469: the undo is only needed on .NET Framework, whose\nMailWriter has no encodeForTransport: false overload. RemoveDotStuffing and\nits call are now under #if NETFRAMEWORK || NETSTANDARD2_0, so the\nnetstandard2.1 and net8.0+ builds don't carry it. netstandard2.0 keeps it\nbecause it can run on .NET Framework; the runtime flag still decides there.\nThe helper's direct tests now run on the .NET Framework targets only.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(mime): test the netstandard2.0 build on .NET Framework and .NET (#468)\n\nNo test project loaded the netstandard2.0 build: NuGet asset selection gives\nTests.Unit net462 on net4x, netstandard2.1 on net5.0-net7.0 and net8.0+ on\nnet8.0+. That build carries the ToMimeString dot-stuffing undo and the\nsynchronous ParseFileAsync read, so nothing ran them there.\n\n- New tests/Wolfgang.Extensions.Mail.Tests.NetStandard20 (net462;net48;net8.0;net10.0)\n  references the library with SetTargetFramework=netstandard2.0 and links\n  Tests.Unit's ToMimeString, RemoveDotStuffing and build-identity tests, plus\n  ParseFileAsync tests for the netstandard2.0-only read.\n- LibraryBuildTargetFrameworkTests pins which library build each test TFM\n  loads (.NETFramework v4.6.2, .NETStandard v2.1, .NETCoreApp, .NETStandard v2.0).\n- MailMessageExtensions.UndoDotStuffing wraps the dotStuffed check so both\n  outcomes are measured by the coverage run of the netstandard2.0 build.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* test(mime): fix Stage 1 coverage and InspectCode for Tests.NetStandard20\n\nStage 1 (run 46533469856) failed \"Tests.NetStandard20 - Coverage: none\ncollected\": coverlet.collector builds its source-root mapping from\n@(AnnotatedProjects), which a SetTargetFramework reference never enters.\nIn the deterministic CI build no CoverletSourceRootsMapping file was\nwritten, so coverlet skipped every module (\"pdb without any local source\nfiles\"). A target now adds the forced reference to AnnotatedProjects with\nNearestTargetFramework=netstandard2.0 before ReferencedPathMaps runs.\n\nInspectCode failed with 4 \"Cannot resolve symbol RemoveDotStuffing /\nUndoDotStuffing\" errors: it ignores SetTargetFramework and resolves\nTests.NetStandard20's net8.0/net10.0 targets against the net8.0+ build,\nwhich has neither helper. The helper tests' guard is now NETFRAMEWORK only,\nso they run against the net462 build (Tests.Unit) and the netstandard2.0\nbuild (Tests.NetStandard20) on .NET Framework.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-11-30T19:12:34-05:00",
+          "tree_id": "415f3ee9f86293e217dc8b7a2e5ed87b2ca04317",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/1e8ba7945374c295e63db2ad8d8ad3ee29d4050e"
+        },
+        "date": 1796084095406,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1024)",
+            "value": 876.5735467274984,
+            "unit": "ns",
+            "range": "± 9.850003119997735"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1024)",
+            "value": 2525.5862312316895,
+            "unit": "ns",
+            "range": "± 94.96699611800057"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1048576)",
+            "value": 872.3698886235555,
+            "unit": "ns",
+            "range": "± 2.571066979376409"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1048576)",
+            "value": 1639219.859375,
+            "unit": "ns",
+            "range": "± 7443.508527030424"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 1000)",
+            "value": 3038.710065205892,
+            "unit": "ns",
+            "range": "± 64.91082789661704"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 1000)",
+            "value": 5758.562693277995,
+            "unit": "ns",
+            "range": "± 31.754015648748986"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 1000)",
+            "value": 9557.668111165365,
+            "unit": "ns",
+            "range": "± 69.23237832269334"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 1000)",
+            "value": 5555.3448003133135,
+            "unit": "ns",
+            "range": "± 43.891162183691954"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 100000)",
+            "value": 46799.65512084961,
+            "unit": "ns",
+            "range": "± 1074.263422973746"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 100000)",
+            "value": 127294.80200195312,
+            "unit": "ns",
+            "range": "± 9371.981619398091"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 100000)",
+            "value": 418549.8561197917,
+            "unit": "ns",
+            "range": "± 21767.08210737661"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 100000)",
+            "value": 305158.5716145833,
+            "unit": "ns",
+            "range": "± 4001.4899875896317"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 0)",
+            "value": 10785.562133789062,
+            "unit": "ns",
+            "range": "± 131.9612363997875"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 0)",
+            "value": 1676.0506560007732,
+            "unit": "ns",
+            "range": "± 20.723660032074346"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 64)",
+            "value": 717852.5143229166,
+            "unit": "ns",
+            "range": "± 9503.78770026097"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 64)",
+            "value": 6795.920979817708,
+            "unit": "ns",
+            "range": "± 1.7227978727437179"
           }
         ]
       }
