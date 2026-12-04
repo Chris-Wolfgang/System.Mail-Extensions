@@ -135,6 +135,7 @@ public static class MailAddressCollectionExtensions
         string separator = "; "
     )
     {
+        // Stryker disable once Statement,Block : without the guard Enumerable.Select throws the same ArgumentNullException for 'source'
         if (source == null)
         {
             throw new ArgumentNullException(nameof(source));

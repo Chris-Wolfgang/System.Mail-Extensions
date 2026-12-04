@@ -60,14 +60,14 @@ public sealed class MailMessageBuilder
         string? displayName = null
     )
     {
+        // Stryker disable once Statement,Block : without the guard MailAddress's constructor throws the same ArgumentNullException for 'address'
         if (address == null)
         {
             throw new ArgumentNullException(nameof(address));
         }
 
-        _from = string.IsNullOrEmpty(displayName)
-            ? new MailAddress(address)
-            : new MailAddress(address, displayName);
+        // MailAddress(address, null or "") is the same as MailAddress(address).
+        _from = new MailAddress(address, displayName);
         return this;
     }
 
@@ -87,14 +87,14 @@ public sealed class MailMessageBuilder
         string? displayName = null
     )
     {
+        // Stryker disable once Statement,Block : without the guard MailAddress's constructor throws the same ArgumentNullException for 'address'
         if (address == null)
         {
             throw new ArgumentNullException(nameof(address));
         }
 
-        _sender = string.IsNullOrEmpty(displayName)
-            ? new MailAddress(address)
-            : new MailAddress(address, displayName);
+        // MailAddress(address, null or "") is the same as MailAddress(address).
+        _sender = new MailAddress(address, displayName);
         return this;
     }
 
@@ -155,17 +155,14 @@ public sealed class MailMessageBuilder
         string displayName
     )
     {
+        // Stryker disable once Statement,Block : without the guard MailAddress's constructor throws the same ArgumentNullException for 'address'
         if (address == null)
         {
             throw new ArgumentNullException(nameof(address));
         }
 
-        _to.Add
-        (
-            string.IsNullOrEmpty(displayName)
-                ? new MailAddress(address)
-                : new MailAddress(address, displayName)
-        );
+        // MailAddress(address, null or "") is the same as MailAddress(address).
+        _to.Add(new MailAddress(address, displayName));
         return this;
     }
 
@@ -463,6 +460,7 @@ public sealed class MailMessageBuilder
 
         _attachments.Add
         (
+            // Stryker disable once Conditional : Attachment with a null media type is the same as the overload without one
             contentType != null
                 ? new Attachment(content, name, contentType)
                 : new Attachment(content, name)
@@ -502,6 +500,7 @@ public sealed class MailMessageBuilder
 
         _attachments.Add
         (
+            // Stryker disable once Conditional : Attachment with a null media type is the same as the overload without one
             contentType != null
                 ? new Attachment(stream, name, contentType)
                 : new Attachment(stream, name)

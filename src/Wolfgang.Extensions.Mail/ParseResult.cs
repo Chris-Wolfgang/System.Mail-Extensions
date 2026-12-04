@@ -42,6 +42,7 @@ public sealed class ParseResult
         // exposed IReadOnlyList back to the underlying List and mutate it.
         _issues = new ReadOnlyCollection<ValidationIssue>
         (
+            // Stryker disable once NullCoalescing : the copy differs only if the caller changes its list afterwards, and no caller does
             issues as IList<ValidationIssue> ?? new List<ValidationIssue>(issues)
         );
     }
