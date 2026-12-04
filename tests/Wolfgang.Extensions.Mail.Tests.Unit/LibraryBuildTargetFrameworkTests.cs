@@ -31,7 +31,7 @@ public class LibraryBuildTargetFrameworkTests
 
 
 
-    private static string? ExpectedLibraryFramework()
+    private static string ExpectedLibraryFramework()
     {
 #if LIBRARY_BUILD_NETSTANDARD2_0
         return ".NETStandard,Version=v2.0";
@@ -47,7 +47,7 @@ public class LibraryBuildTargetFrameworkTests
 
 
 
-    private static string? FrameworkName(Assembly assembly)
+    private static string FrameworkName(Assembly assembly)
     {
         return assembly
             .GetCustomAttributes(typeof(TargetFrameworkAttribute), inherit: false)
