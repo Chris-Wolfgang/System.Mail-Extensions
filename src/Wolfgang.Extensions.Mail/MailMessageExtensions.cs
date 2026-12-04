@@ -209,10 +209,18 @@ public static class MailMessageExtensions
         // close so the MemoryStream stays readable, letting GetBuffer avoid
         // the full extra copy ToArray would make. The buffer never escapes
         // this method.
+        // The dot-stuffing flag is only read by the builds that carry the undo below; the
+        // other builds discard it, so they have no unused local.
+#if NETFRAMEWORK || NETSTANDARD2_0
         bool dotStuffed;
+#endif
         using (var wrapper = new NonClosingStreamWrapper(stream))
         {
+#if NETFRAMEWORK || NETSTANDARD2_0
             dotStuffed = SerializeToMimeStream(source, wrapper);
+#else
+            _ = SerializeToMimeStream(source, wrapper);
+#endif
         }
 
         var buffer = stream.GetBuffer();
