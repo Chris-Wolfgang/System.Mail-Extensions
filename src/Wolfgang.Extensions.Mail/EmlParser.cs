@@ -72,6 +72,7 @@ public static class EmlParser
     private static readonly Regex WhitespaceRegex = new Regex
     (
         @"\s+",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -79,6 +80,7 @@ public static class EmlParser
     private static readonly Regex EncodedWordRegex = new Regex
     (
         @"=\?(?<charset>[^?]+)\?(?<encoding>[BbQq])\?(?<text>[^?]+)\?=",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -90,6 +92,7 @@ public static class EmlParser
     private static readonly Regex EncodedWordRunRegex = new Regex
     (
         @"(?:=\?[^?]+\?[BbQq]\?[^?]+\?=)+",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -97,6 +100,7 @@ public static class EmlParser
     private static readonly Regex WhitespaceBetweenEncodedWordsRegex = new Regex
     (
         @"(?<=\?=)\s+(?==\?[^?]+\?[BbQq]\?[^?]+\?=)",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -106,6 +110,7 @@ public static class EmlParser
     private static readonly Regex QuotedDisplayNameAddressRegex = new Regex
     (
         @"^""(?<name>[^""]*)""\s*<(?<email>[^>]+)>$",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -113,6 +118,7 @@ public static class EmlParser
     private static readonly Regex DisplayNameAddressRegex = new Regex
     (
         @"^""?(?<name>[^""<]+?)""?\s*<(?<email>[^>]+)>$",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -120,6 +126,7 @@ public static class EmlParser
     private static readonly Regex AngleBracketAddressRegex = new Regex
     (
         @"^<(?<email>[^>]+)>$",
+        // Stryker disable once Bitwise : drops only ExplicitCapture and Compiled; no pattern has an unnamed capture group, so matches are identical
         DefaultRegexOptionsNoCase | RegexOptions.Compiled,
         RegexTimeout
     );
@@ -225,10 +232,11 @@ public static class EmlParser
     )
     {
         var headerEndIndex = FindHeaderBodySeparator(emlContent);
-        var headerSection = headerEndIndex >= 0
+        // FindHeaderBodySeparator returns -1 or an index of at least 2.
+        var headerSection = headerEndIndex != -1
             ? emlContent.Substring(0, headerEndIndex)
             : emlContent;
-        var bodySection = headerEndIndex >= 0
+        var bodySection = headerEndIndex != -1
             ? emlContent.Substring(headerEndIndex).TrimStart('\r', '\n')
             : string.Empty;
 
@@ -250,6 +258,7 @@ public static class EmlParser
         }
         catch
         {
+            // Stryker disable once Statement : the partial message never escapes, so no test can observe whether it was disposed
             message.Dispose();
             throw;
         }
@@ -352,6 +361,7 @@ public static class EmlParser
 #pragma warning restore RS0030
         await Task.CompletedTask.ConfigureAwait(false);
 #else
+        // Stryker disable once Boolean : the continuation runs the same code on any context; no result differs
         var content = await File.ReadAllTextAsync(filePath, Encoding.UTF8, cancellationToken)
             .ConfigureAwait(false);
 #endif
@@ -476,8 +486,10 @@ public static class EmlParser
         ParseContext context
     )
     {
+        // Stryker disable once String : the default is only searched for "multipart/" and "text/html", which "" and "text/plain" both lack
         var contentType = headers.TryGetValue("content-type", out var ct) ? ct : "text/plain";
         var isMultipart = contentType.IndexOf("multipart/", StringComparison.OrdinalIgnoreCase) >= 0;
+        // Stryker disable once String : every caller treats an unknown transfer encoding like 7bit (DecodeBody/DecodeBodyBytes default branch)
         var transferEncoding = headers.TryGetValue("content-transfer-encoding", out var cte)
             ? cte.Trim().ToLowerInvariant()
             : "7bit";
@@ -639,6 +651,7 @@ public static class EmlParser
         string? currentKey = null;
         var currentValue = new StringBuilder();
 
+        // Stryker disable once String : splitting on "\n" alone leaves a trailing '\r' that every use trims, so the headers are identical
         foreach (var rawLine in headerSection.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
         {
             if (rawLine.Length > 0 && (rawLine[0] == ' ' || rawLine[0] == '\t'))
@@ -714,7 +727,7 @@ public static class EmlParser
             }
 
             var partHeaderEnd = FindHeaderBodySeparator(part);
-            if (partHeaderEnd < 0)
+            if (partHeaderEnd == -1)
             {
                 continue;
             }
@@ -724,6 +737,7 @@ public static class EmlParser
 
             var partContentType = partHeaders.TryGetValue("content-type", out var pct)
                 ? pct : "text/plain";
+            // Stryker disable once String : every caller treats an unknown transfer encoding like 7bit (DecodeBody/DecodeBodyBytes default branch)
             var partTransferEncoding = partHeaders.TryGetValue("content-transfer-encoding", out var pcte)
                 ? pcte.Trim().ToLowerInvariant() : "7bit";
 
@@ -982,6 +996,7 @@ public static class EmlParser
         // needs to grow.
         // checked: a >715 MB input would overflow int sizing; fail explicitly
         // rather than allocate a wrong-sized buffer.
+        // Stryker disable once Checked : overflows only for an input over 715 M characters, too large for a test
         var buffer = new byte[checked(input.Length * 3)];
         var byteCount = 0;
         var i = 0;
@@ -1021,8 +1036,9 @@ public static class EmlParser
             {
                 // Only a valid surrogate pair consumes two chars; a lone high
                 // surrogate must not swallow the next character (it could be
-                // an '=' starting an escape or soft break).
-                var charCount = i + 1 < input.Length && char.IsSurrogatePair(input, i) ? 2 : 1;
+                // an '=' starting an escape or soft break). IsSurrogatePair(string, int) is
+                // false at the last index, so it needs no bounds check of its own.
+                var charCount = char.IsSurrogatePair(input, i) ? 2 : 1;
                 byteCount += Encoding.UTF8.GetBytes(input, i, charCount, buffer, byteCount);
                 i += charCount;
             }
@@ -1094,6 +1110,7 @@ public static class EmlParser
                 FlushPending();
                 context.Report($"Malformed RFC 2047 encoded word: '{word.Value}'; kept verbatim.", propertyName: null);
                 result.Append(word.Value);
+                // Stryker disable once Statement : falling through records UTF-8 with no bytes, which the next flush appends as ""
                 continue;
             }
 
@@ -1166,6 +1183,7 @@ public static class EmlParser
         // DecodeQuotedPrintable: =XX escapes are written as raw bytes, '_' is a space
         // (RFC 2047 4.2), and any other character is encoded with the charset in place.
         // checked: fail explicitly rather than allocate a wrong-sized buffer on overflow.
+        // Stryker disable once Checked : overflows only for an encoded word of hundreds of millions of characters, too large for a test
         var buffer = new byte[checked(encodedText.Length * enc.GetMaxByteCount(1))];
         var byteCount = 0;
         var i = 0;
@@ -1341,7 +1359,7 @@ public static class EmlParser
             }
         }
 
-        if (current.Length > 0)
+        if (current.Length != 0)
         {
             result.Add(current.ToString());
         }

@@ -458,6 +458,21 @@ public static class MailMessageExtensions
     // ToMimeString helpers
     // ==========================================================================
 
+    // Messages for the reflection lookups that fail only on a runtime without the internal type.
+    private const string MailWriterTypeMissingMessage =
+        "Unable to locate the internal MailWriter type. " +
+        "This runtime version may not support MIME serialization via reflection.";
+
+    private const string SendMethodMissingMessage =
+        "Unable to locate the internal MailMessage.Send or SendAsync method. " +
+        "This runtime version may not support MIME serialization via reflection.";
+
+    private const string SyncAdapterTypeMissingMessage =
+        "Unable to locate the internal SyncReadWriteAdapter type. " +
+        "This runtime version may not support MIME serialization via reflection.";
+
+
+
 #pragma warning disable S3011 // Reflection on non-public members is intentional for MIME serialization
 #if NET5_0_OR_GREATER
     [RequiresUnreferencedCode("Uses reflection to reach the internal MailWriter type.")]
@@ -474,8 +489,7 @@ public static class MailMessageExtensions
         var mailWriterType = RequireReflectionTarget
         (
             typeof(SmtpClient).Assembly.GetType("System.Net.Mail.MailWriter"),
-            "Unable to locate the internal MailWriter type. " +
-            "This runtime version may not support MIME serialization via reflection."
+            MailWriterTypeMissingMessage
         );
 
         var mailWriter = CreateMailWriter(mailWriterType, stream, out var dotStuffed);
@@ -525,6 +539,7 @@ public static class MailMessageExtensions
         const bool allowUnicode = false;
 
         // Try synchronous Send first (.NET Framework / .NET Core / .NET 5-9)
+        // Stryker disable once String,Bitwise : Stryker runs net10.0, where MailMessage has no internal Send; the net8.0/net9.0 test runs take this path
         var sendMethod = typeof(MailMessage).GetMethod
         (
             "Send",
@@ -545,8 +560,7 @@ public static class MailMessageExtensions
                 "SendAsync",
                 BindingFlags.Instance | BindingFlags.NonPublic
             ),
-            "Unable to locate the internal MailMessage.Send or SendAsync method. " +
-            "This runtime version may not support MIME serialization via reflection."
+            SendMethodMissingMessage
         );
 
         // SyncReadWriteAdapter sits next to the IReadWriteAdapter that constrains TIOAdapter, and
@@ -557,8 +571,7 @@ public static class MailMessageExtensions
         var syncAdapterType = RequireReflectionTarget
         (
             adapterInterface.Assembly.GetType(adapterInterface.Namespace + ".SyncReadWriteAdapter"),
-            "Unable to locate the internal SyncReadWriteAdapter type. " +
-            "This runtime version may not support MIME serialization via reflection."
+            SyncAdapterTypeMissingMessage
         );
 
         var closedMethod = sendAsyncMethod.MakeGenericMethod(syncAdapterType);
@@ -568,6 +581,7 @@ public static class MailMessageExtensions
             new[] { mailWriter, sendEnvelope, allowUnicode, CancellationToken.None }
         );
 
+        // Stryker disable once Statement,Block : with SyncReadWriteAdapter the task has already completed when SendAsync returns
         if (result is Task task)
         {
             task.GetAwaiter().GetResult();
@@ -588,9 +602,8 @@ public static class MailMessageExtensions
         MailAddress address
     )
     {
-        return string.IsNullOrEmpty(address.DisplayName)
-            ? new MailAddress(address.Address)
-            : new MailAddress(address.Address, address.DisplayName);
+        // MailAddress(address, null or "") is the same as MailAddress(address).
+        return new MailAddress(address.Address, address.DisplayName);
     }
 
 
@@ -603,12 +616,7 @@ public static class MailMessageExtensions
     {
         foreach (var address in source)
         {
-            destination.Add
-            (
-                string.IsNullOrEmpty(address.DisplayName)
-                    ? new MailAddress(address.Address)
-                    : new MailAddress(address.Address, address.DisplayName)
-            );
+            destination.Add(CloneMailAddress(address));
         }
     }
 
@@ -637,6 +645,7 @@ public static class MailMessageExtensions
         // is non-null (lazy-init getter), on others it is nullable — the guard
         // is defensive across the whole matrix.
         // ReSharper disable ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+        // Stryker disable once Logical : both getters lazily create the object, so both are always non-null
         if (source.ContentDisposition != null && clone.ContentDisposition != null)
         // ReSharper restore ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         {
@@ -768,8 +777,10 @@ public static class MailMessageExtensions
 
         // net462 has only MailWriter(Stream); see CreateLegacyMailWriter. That writer always
         // dot-stuffs, which the caller undoes with RemoveDotStuffing.
+        // Stryker disable once Equality : Stryker runs net10.0, whose build never reads the flag; the net462 test runs check it
         dotStuffed = ctor == null;
 
+        // Stryker disable once Conditional : Stryker runs net10.0, where the two-parameter constructor always exists; the net462 test runs take the other branch
         return ctor != null
             ? ctor.Invoke(new object[] { stream, false })
             : CreateLegacyMailWriter(mailWriterType, stream);
@@ -953,6 +964,7 @@ public static class MailMessageExtensions
 
 
 
+        // Stryker disable once Statement,Block : the wrapped stream is always a MemoryStream, whose Flush does nothing
         public override void Flush()
         {
             _inner.Flush();
@@ -991,15 +1003,18 @@ public static class MailMessageExtensions
 
 
 
+        // Stryker disable once Block : the body only flushes a MemoryStream and calls Stream.Dispose(bool), neither of which does anything here
         protected override void Dispose(bool disposing)
         {
             // Deliberately does not dispose _inner — that is the point of
             // this wrapper. Flush so nothing buffered is lost.
+            // Stryker disable once Boolean,Block,Statement : the wrapped stream is always a MemoryStream, whose Flush does nothing
             if (disposing)
             {
                 _inner.Flush();
             }
 
+            // Stryker disable once Statement : Stream.Dispose(bool) does nothing, and the wrapped stream is deliberately left open
             base.Dispose(disposing);
         }
     }
