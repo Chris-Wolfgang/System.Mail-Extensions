@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796084097654,
+  "lastUpdate": 1796411258541,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -1920,6 +1920,126 @@ window.BENCHMARK_DATA = {
             "value": 6795.920979817708,
             "unit": "ns",
             "range": "± 1.7227978727437179"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "df4884e094d56dc50e2e5212234f69d2154d366f",
+          "message": "refactor(mime): keep ToMimeString's dot-stuffed flag only where it is read (#484)\n\nThe net8.0+ and netstandard2.1 builds never undo dot-stuffing, so the flag was\nan assigned-but-unused local there (InspectCode NotAccessedVariable,\nRedundantAssignment, S1854; alerts 487/488/492).\n\nCloses #473\nCloses #477\nCloses #478\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-04T14:04:38-05:00",
+          "tree_id": "0d80daa0cdefe27951d12b8ae642f245593ca4e6",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/df4884e094d56dc50e2e5212234f69d2154d366f"
+        },
+        "date": 1796411256241,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1024)",
+            "value": 932.359925587972,
+            "unit": "ns",
+            "range": "± 7.1127324497183295"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1024)",
+            "value": 2552.342805226644,
+            "unit": "ns",
+            "range": "± 83.12259343807649"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1048576)",
+            "value": 930.5661284128824,
+            "unit": "ns",
+            "range": "± 21.761516479594505"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1048576)",
+            "value": 1625649.7024739583,
+            "unit": "ns",
+            "range": "± 17101.899914669404"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 1000)",
+            "value": 3242.064153035482,
+            "unit": "ns",
+            "range": "± 52.34820984544312"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 1000)",
+            "value": 6215.097808837891,
+            "unit": "ns",
+            "range": "± 106.01576355840842"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 1000)",
+            "value": 10552.185862223307,
+            "unit": "ns",
+            "range": "± 616.6914022900376"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 1000)",
+            "value": 5991.246131896973,
+            "unit": "ns",
+            "range": "± 24.146502822704033"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 100000)",
+            "value": 48724.42127482096,
+            "unit": "ns",
+            "range": "± 248.63359948767385"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 100000)",
+            "value": 123436.60880533855,
+            "unit": "ns",
+            "range": "± 9641.211186418039"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 100000)",
+            "value": 430657.6627604167,
+            "unit": "ns",
+            "range": "± 5907.395115400515"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 100000)",
+            "value": 304094.4265136719,
+            "unit": "ns",
+            "range": "± 6231.1265647822665"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 0)",
+            "value": 11776.698537190756,
+            "unit": "ns",
+            "range": "± 282.84595972802435"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 0)",
+            "value": 1743.666726430257,
+            "unit": "ns",
+            "range": "± 1.389023150105163"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 64)",
+            "value": 772781.5345052084,
+            "unit": "ns",
+            "range": "± 8981.866062273806"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 64)",
+            "value": 7851.403966267903,
+            "unit": "ns",
+            "range": "± 72.32361792184466"
           }
         ]
       }
