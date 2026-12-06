@@ -1,3 +1,4 @@
+#if NETFRAMEWORK
 using System.Text;
 using Xunit;
 using Assert = Xunit.Assert;
@@ -5,7 +6,6 @@ using Assert = Xunit.Assert;
 
 namespace Wolfgang.Extensions.Mail.Tests.Unit;
 
-#if NETFRAMEWORK
 // RemoveDotStuffing exists only in the library builds that can run on .NET Framework (net462 and
 // netstandard2.0), where MailWriter always dot-stuffs. These tests call it directly on the .NET
 // Framework targets: in Tests.Unit against the net462 build, in Tests.NetStandard20 against the
