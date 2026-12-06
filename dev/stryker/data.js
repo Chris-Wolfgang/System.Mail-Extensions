@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795933582650,
+  "lastUpdate": 1796538512218,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "Mutation score": [
@@ -242,6 +242,33 @@ window.BENCHMARK_DATA = {
           {
             "name": "Mutation score (tests/Wolfgang.Extensions.Mail.Tests.Unit)",
             "value": 93.69,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "60bf8fd03c45cf10fcf29c5c676adad10de82815",
+          "message": "test: make LibraryBuildTargetFrameworkTests' helpers return string (#486)\n\nTargetFrameworkAttribute.FrameworkName is non-nullable, so both helpers can\nreturn string (InspectCode ReturnTypeCanBeNotNullable; alerts 499/500).\n\nCloses #470\nCloses #471\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-06T01:58:04Z",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/60bf8fd03c45cf10fcf29c5c676adad10de82815"
+        },
+        "date": 1796538506603,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.Mail.Tests.Unit)",
+            "value": 99.65,
             "unit": "%"
           }
         ]
