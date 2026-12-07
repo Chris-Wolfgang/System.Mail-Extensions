@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796413358389,
+  "lastUpdate": 1796665387944,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -2160,6 +2160,126 @@ window.BENCHMARK_DATA = {
             "value": 13120.88828531901,
             "unit": "ns",
             "range": "± 399.62068992292757"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "0fe94b069aae0e1e57f2ff53fefc7e33330d7469",
+          "message": "Release v0.4.0 — To(MailAddress), net11.0 and EmlParser fixes (#490)\n\n* release: v0.4.0\n\nBump Wolfgang.Extensions.Mail 0.3.1 -> 0.4.0. Minor bump under the 0.x\nrelease policy (every 0.x release is a minor bump); the cycle also adds\npublic API (MailMessageBuilder.To(MailAddress), net11.0 target) and\nobsoletes To(string, string). Folds PublicAPI.Unshipped into Shipped and\nassembles the 24 changelog fragments into CHANGELOG.md.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n* ci: re-run checks with the no-changelog label\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T12:40:23-05:00",
+          "tree_id": "015bf11737ab027554ec5da2a2971e7fc90414e1",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/0fe94b069aae0e1e57f2ff53fefc7e33330d7469"
+        },
+        "date": 1796665385382,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1024)",
+            "value": 891.9159078598022,
+            "unit": "ns",
+            "range": "± 5.131093543594654"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1024)",
+            "value": 2556.1237513224282,
+            "unit": "ns",
+            "range": "± 75.4775301985329"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1048576)",
+            "value": 923.4801588058472,
+            "unit": "ns",
+            "range": "± 3.6871956433608544"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1048576)",
+            "value": 1665747.6002604167,
+            "unit": "ns",
+            "range": "± 6815.552440484195"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 1000)",
+            "value": 3293.6995073954263,
+            "unit": "ns",
+            "range": "± 10.42149994801449"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 1000)",
+            "value": 6259.6461842854815,
+            "unit": "ns",
+            "range": "± 101.25756134911093"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 1000)",
+            "value": 10077.498677571615,
+            "unit": "ns",
+            "range": "± 100.91471666523482"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 1000)",
+            "value": 5960.973843892415,
+            "unit": "ns",
+            "range": "± 22.847563659739542"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 100000)",
+            "value": 47126.336558024086,
+            "unit": "ns",
+            "range": "± 1794.5866483313732"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 100000)",
+            "value": 124296.86381022136,
+            "unit": "ns",
+            "range": "± 4693.447632706339"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 100000)",
+            "value": 433074.3177083333,
+            "unit": "ns",
+            "range": "± 12932.642205849392"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 100000)",
+            "value": 304349.73063151044,
+            "unit": "ns",
+            "range": "± 2244.6341666942617"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 0)",
+            "value": 11879.578959147135,
+            "unit": "ns",
+            "range": "± 339.83572094607877"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 0)",
+            "value": 1732.1807772318523,
+            "unit": "ns",
+            "range": "± 6.232561885628184"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 64)",
+            "value": 766189.6920572916,
+            "unit": "ns",
+            "range": "± 14762.60588199747"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 64)",
+            "value": 7425.209945678711,
+            "unit": "ns",
+            "range": "± 155.8411368369507"
           }
         ]
       }
