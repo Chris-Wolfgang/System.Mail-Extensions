@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+### Added
+
+- The package now ships a `net11.0` build, and the test suite runs on .NET 11. MIME serialization (`ToMimeString` and the EML writers) finds the internal adapter type in its .NET 11 namespace too. (#440)
+- `MailMessageBuilder.To(MailAddress)` adds a recipient with its display name. `To(string address, string displayName)` is now `[Obsolete]`: a call with exactly two strings binds to it and adds one recipient, not two, so the compiler now warns at that call shape. A bare `To(null)` literal is now ambiguous (cast it). The README and XML examples no longer show the two-string call. (#330)
+
+### Fixed
+
+- `ToMimeString()` no longer writes the SMTP pickup-directory envelope (`X-Sender` and one `X-Receiver` line per recipient), which disclosed Bcc recipients in the generated EML text and added two headers to every parse round trip. (#341)
+- The NuGet package no longer asks you to accept its MIT licence when you install it. (#381)
+- `EmlParser` now drops the whitespace between adjacent RFC 2047 encoded words (RFC 2047 section 6.2) and decodes the bytes of adjacent words in the same charset together, so a long non-ASCII subject or display name that was folded into several encoded words no longer gains spaces or replacement characters. (#370)
+- `EmlParser` no longer removes a trailing line break from a base64-encoded single-part body; it is part of the content (only quoted-printable and 7bit/8bit bodies end in a writer-added line break). (#372)
+- `EmlParser` no longer throws on a custom header with an empty value (it is skipped, as `MailMessage.Headers` cannot hold one) or with a non-ASCII name (skipped and reported through `ParseWithDiagnostics`; `Strict` mode throws `EmlParseException`). (#339)
+- `EmlParser` now decodes RFC 2047 encoded words in the display names of `From`, `To`, `Cc`, `Bcc` and `Reply-To`, so a non-ASCII name survives a `ToMimeString` round trip; a malformed encoded word is kept verbatim and reported, as in the subject. (#365)
+- Lenient `EmlParser.Parse` no longer throws on an address header whose angle brackets are empty (for example `Cc: <>`); the address is reported as malformed instead. (#416)
+- `EmlParser` no longer throws `ArgumentException` on a header line whose field name is only whitespace (for example a line starting with a bare carriage return); the header is skipped and reported through `ParseWithDiagnostics`, and `Strict` mode throws `EmlParseException`. (#363)
+- `EmlParser` no longer drops an address whose quoted display name contains `<` (for example `"Team <ops>" <ops@example.com>`); a quoted display name is now read as a whole before the unquoted form is tried. (#368)
+- On .NET Framework, `ToMimeString` no longer doubles a leading `.` on body lines (SMTP dot-stuffing), so its output matches .NET. (#469)
+
+### Documentation
+
+- The `ToMimeString` remarks now say that an ASCII display name containing a double quote or backslash is written unescaped (as `SmtpClient` sends it), and point to `FormatMailAddress` for an escaped form. (#434)
+- XML docs list the `FormatException`, file-system and brace-escaping exceptions the builder, collection helpers and parser can throw, and note that `Build()` is single-use, that `Clone()` drains non-seekable source streams, and that the attachment size limits skip non-seekable streams. (#331)
+
+### Internal
+
+- The obsolete `MailMessageBuilder.To(string, string)` overload carries a scoped S1133 suppression with its justification (removal waits for the next major version), clearing code-scanning alert issue #408; no behaviour change. (#432)
+- `EmlParser.cs` drops an unused `using` directive that InspectCode flagged (code-scanning alert, issue #409); no behaviour change. (#431)
+- The multi-target test projects no longer use implicit usings; every file declares its `using` directives explicitly, so they are required on every target framework. (#281)
+- The quoted-printable decoder drops a bounds check that `char.IsSurrogatePair` already makes, and the remaining equivalent mutants carry `Stryker disable once` comments with the reason (issue #280); no behaviour change. (#280)
+- The MIME serialization path (`ToMimeString`) is measured by the coverage gate again; only the unreachable reflection-lookup guard, the .NET Framework-only writer constructor (not coverage-instrumented) and the never-called read/seek members of the internal stream wrapper stay excluded. (#333)
+- `EmlParser` walks the parts of a multipart body one at a time instead of splitting the whole body into an array first, so only one part copy is live at a time. (#379)
+- `InlineHtmlBuilder` infers image content types from `AttachmentFactory` (so `RegisterContentType` registrations apply to inline images too), RFC 2047 Q-encoded headers decode with one buffer instead of several allocations per character, and `AttachmentFactory.TryGetRegisteredContentType` is annotated `[NotNullWhen(true)]` on net8.0+/netstandard2.1. (#334)
+- Test projects split xunit.runner.visualstudio by target-framework slot (3.0.1 on net8.0+), scope NU1701 to the .NET Framework slots and drop their stray `<Version>`; the library project documents its C# 14 pin. (#329)
+- Source-only cleanup: the per-member "ReSharper disable once" comments on public members are removed and the remaining single-line blocks use braces; no API or behaviour change, except that the obsolete `To(address, displayName)` now treats an empty display name like `From` does. (#335)
+- `ToMimeString` keeps its dot-stuffing flag only in the builds that undo dot-stuffing (net462, netstandard2.0), clearing the unused-local InspectCode alerts (issues #473, #477, #478); no behaviour change. (#484)
+
 ## [0.3.1] - 2026-08-14
 
 ### Fixed
@@ -51,7 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Initial release: `MailMessageBuilder`, `EmlParser` (parse and serialize EML/MIME), `MailMessageExtensions` (`Validate`, `Clone`, `ToMimeString`), `AttachmentFactory`, `InlineHtmlBuilder`, `MailAddress.TryParse`, and attachment / address collection helpers.
 
-[Unreleased]: https://github.com/Chris-Wolfgang/System.Mail-Extensions/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Chris-Wolfgang/System.Mail-Extensions/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Chris-Wolfgang/System.Mail-Extensions/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Chris-Wolfgang/System.Mail-Extensions/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Chris-Wolfgang/System.Mail-Extensions/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Chris-Wolfgang/System.Mail-Extensions/compare/v0.1.0...v0.2.0

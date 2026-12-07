@@ -39,6 +39,7 @@ Wolfgang.Extensions.Mail.MailMessageBuilder.ReplyTo(params string![]! addresses)
 Wolfgang.Extensions.Mail.MailMessageBuilder.SenderAddress(string! address, string? displayName = null) -> Wolfgang.Extensions.Mail.MailMessageBuilder!
 Wolfgang.Extensions.Mail.MailMessageBuilder.Subject(string? subject) -> Wolfgang.Extensions.Mail.MailMessageBuilder!
 Wolfgang.Extensions.Mail.MailMessageBuilder.SubjectEncoding(System.Text.Encoding! encoding) -> Wolfgang.Extensions.Mail.MailMessageBuilder!
+Wolfgang.Extensions.Mail.MailMessageBuilder.To(System.Net.Mail.MailAddress! address) -> Wolfgang.Extensions.Mail.MailMessageBuilder!
 Wolfgang.Extensions.Mail.MailMessageBuilder.To(params string![]! addresses) -> Wolfgang.Extensions.Mail.MailMessageBuilder!
 Wolfgang.Extensions.Mail.MailMessageBuilder.To(string! address, string! displayName) -> Wolfgang.Extensions.Mail.MailMessageBuilder!
 Wolfgang.Extensions.Mail.MailMessageExtensions
