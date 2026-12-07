@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Getting Started | Wolfgang.Extensions.Mail Documentation </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Getting Started | Wolfgang.Extensions.Mail Documentation ">
+      
+      
+      <link rel="icon" href="../favicon.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="../toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/Chris-Wolfgang/System.Mail-Extensions/blob/v0.4.0/docfx_project/docs/getting-started.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../logo.svg" alt="Wolfgang.Extensions.Mail">
+            Wolfgang.Extensions.Mail
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+
+      <div class="content">
+        <div class="actionbar">
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="getting-started">Getting Started</h1>
+
+<p>This guide will help you quickly get up and running with Wolfgang.Extensions.Mail.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>A runtime supported by one of the package's targets: .NET Framework 4.6.2+, .NET Standard 2.0 / 2.1 (which covers .NET Core 2.0+ and .NET 5-7), or .NET 8.0 / 9.0 / 10.0</li>
+<li>Visual Studio 2022, Rider, or Visual Studio Code</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<h3 id="via-the-net-cli">Via the .NET CLI</h3>
+<pre><code class="lang-bash">dotnet add package Wolfgang.Extensions.Mail
+</code></pre>
+<h3 id="via-package-manager-console">Via Package Manager Console</h3>
+<pre><code class="lang-powershell">Install-Package Wolfgang.Extensions.Mail
+</code></pre>
+<h2 id="quick-start">Quick Start</h2>
+<h3 id="build-validate-and-save-a-message">Build, validate and save a message</h3>
+<pre><code class="lang-csharp">using System;
+using System.IO;
+using System.Net.Mail;
+using Wolfgang.Extensions.Mail;
+
+using var message = new MailMessageBuilder()
+    .From(&quot;sender@example.com&quot;, &quot;Sender Name&quot;)
+    .To(&quot;alice@example.com&quot;)
+    .Cc(&quot;bob@example.com&quot;, &quot;carol@example.com&quot;)
+    .Subject(&quot;Monthly Report&quot;)
+    .PlainTextBody(&quot;The report is attached.&quot;)
+    .Attach(&quot;report.pdf&quot;)
+    .Build();
+
+var result = message.Validate();
+if (!result.IsValid)
+{
+    foreach (var issue in result.Errors)
+    {
+        Console.WriteLine($&quot;{issue.PropertyName}: {issue.Message}&quot;);
+    }
+}
+
+await File.WriteAllTextAsync(&quot;message.eml&quot;, message.ToMimeString());
+</code></pre>
+<h3 id="parse-an-eml-file">Parse an EML file</h3>
+<pre><code class="lang-csharp">using Wolfgang.Extensions.Mail;
+
+using var parsed = await EmlParser.ParseFileAsync(&quot;message.eml&quot;, cancellationToken);
+Console.WriteLine(parsed.Subject);
+</code></pre>
+<h3 id="collection-helpers-on-an-existing-message">Collection helpers on an existing message</h3>
+<pre><code class="lang-csharp">using System.Collections.Generic;
+using System.Net.Mail;
+using Wolfgang.Extensions.Mail;
+
+using var message = new MailMessage();
+message.From = new MailAddress(&quot;sender@example.com&quot;);
+
+// Add multiple recipients at once
+message.To.AddRange(&quot;alice@example.com&quot;, &quot;bob@example.com&quot;);
+
+// Add CC addresses from a list
+var ccList = new List&lt;string&gt; { &quot;manager@example.com&quot;, &quot;team@example.com&quot; };
+message.CC.AddRange(ccList);
+
+// Add multiple attachments by file path
+message.Attachments.AddRange(&quot;report.pdf&quot;, &quot;data.csv&quot;);
+</code></pre>
+<h2 id="next-steps">Next Steps</h2>
+<ul>
+<li>Explore the <a href="../api/index.md">API Reference</a> for detailed documentation</li>
+<li>Read the <a href="introduction.html">Introduction</a> for the full feature list</li>
+<li>The <a href="https://github.com/Chris-Wolfgang/System.Mail-Extensions#readme">README</a> has a short example for every feature</li>
+</ul>
+<h2 id="common-issues">Common Issues</h2>
+<ul>
+<li><code>MailMessageBuilder.Build()</code> throws <code>InvalidOperationException</code> when the message has no From address or no recipient.</li>
+<li>File paths passed to <code>AttachmentCollection.AddRange</code> or <code>MailMessageBuilder.Attach</code> must exist, or a <code>FileNotFoundException</code> is thrown.</li>
+<li><code>MailAddressCollection.AddRange</code> with string addresses throws <code>FormatException</code> for an invalid address; use <code>MailAddress.TryParse</code> to check first.</li>
+<li><code>EmlParser</code> is lenient: a malformed address is skipped rather than reported. Use <code>EmlParser.ParseWithDiagnostics</code> to see what was skipped, or <code>new EmlParserOptions { Strict = true }</code> to throw instead.</li>
+</ul>
+<h2 id="additional-resources">Additional Resources</h2>
+<ul>
+<li><a href="https://github.com/Chris-Wolfgang/System.Mail-Extensions">GitHub Repository</a></li>
+<li><a href="https://github.com/Chris-Wolfgang/System.Mail-Extensions/blob/main/CONTRIBUTING.md">Contributing Guidelines</a></li>
+<li><a href="https://github.com/Chris-Wolfgang/System.Mail-Extensions/issues">Report an Issue</a></li>
+</ul>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/Chris-Wolfgang/System.Mail-Extensions/blob/v0.4.0/docfx_project/docs/getting-started.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          Made with DocFX <script>(function(){var r='/';if(window.location.hostname.endsWith('.github.io')){var s=window.location.pathname.split('/').filter(Boolean);if(s.length)r='/'+s[0]+'/';}var t=document.createElement('script');t.src=r+'public/version-picker.js';t.async=true;document.head.appendChild(t);})();</script>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+Summary
+  Generated on: 12/7/2026 - 5:51:40 PM
+  Coverage date: 12/7/2026 - 5:51:31 PM - 12/7/2026 - 5:51:37 PM
+  Parser: MultiReport (6x Cobertura)
+  Assemblies: 7
+  Classes: 63
+  Files: 61
+  Line coverage: 99.3%
+  Covered lines: 4928
+  Uncovered lines: 31
+  Coverable lines: 4959
+  Total lines: 13094
+  Branch coverage: 86.3% (686 of 794)
+  Covered branches: 686
+  Total branches: 794
+  Method coverage: 99.8% (643 of 644)
+  Full method coverage: 99.5% (641 of 644)
+  Covered methods: 643
+  Fully covered methods: 641
+  Total methods: 644
+
+Wolfgang.Extensions.Mail                                                                  97.3%
+  Wolfgang.Extensions.Mail.AttachmentCollectionExtensions                                  100%
+  Wolfgang.Extensions.Mail.AttachmentFactory                                               100%
+  Wolfgang.Extensions.Mail.EmlParseException                                               100%
+  Wolfgang.Extensions.Mail.EmlParser                                                       100%
+  Wolfgang.Extensions.Mail.EmlParserOptions                                                100%
+  Wolfgang.Extensions.Mail.InlineHtmlBuilder                                               100%
+  Wolfgang.Extensions.Mail.MailAddressCollectionExtensions                                 100%
+  Wolfgang.Extensions.Mail.MailAddressExtensions                                          33.3%
+  Wolfgang.Extensions.Mail.MailMessageBuilder                                              100%
+  Wolfgang.Extensions.Mail.MailMessageExtensions                                          94.5%
+  Wolfgang.Extensions.Mail.ParseResult                                                    94.1%
+  Wolfgang.Extensions.Mail.StreamCopy                                                      100%
+  Wolfgang.Extensions.Mail.Validation.ValidationIssue                                      100%
+  Wolfgang.Extensions.Mail.Validation.ValidationOptions                                    100%
+  Wolfgang.Extensions.Mail.Validation.ValidationResult                                     100%
+
+Wolfgang.Extensions.Mail.Tests.Concurrency                                                 100%
+  Wolfgang.Extensions.Mail.Tests.Concurrency.ConcurrencyStressTests                        100%
+
+Wolfgang.Extensions.Mail.Tests.Fuzz                                                        100%
+  Wolfgang.Extensions.Mail.Tests.Fuzz.FuzzSettings                                         100%
+  Wolfgang.Extensions.Mail.Tests.Fuzz.MailProperties                                       100%
+
+Wolfgang.Extensions.Mail.Tests.Integration                                                 100%
+  Wolfgang.Extensions.Mail.Tests.Integration.BuilderToWireTests                            100%
+  Wolfgang.Extensions.Mail.Tests.Integration.FileRoundTripTests                            100%
+  Wolfgang.Extensions.Mail.Tests.Integration.ParserOptionsFileTests                        100%
+  Wolfgang.Extensions.Mail.Tests.Integration.RoundTripTests                                100%
+  Wolfgang.Extensions.Mail.Tests.Integration.TempDirectory                                 100%
+  Wolfgang.Extensions.Mail.Tests.Integration.TempDirectoryTests                            100%
+
+Wolfgang.Extensions.Mail.Tests.NetStandard20                                               100%
+  Wolfgang.Extensions.Mail.Tests.NetStandard20.EmlParserNetStandard20Tests                 100%
+  Wolfgang.Extensions.Mail.Tests.Unit.LibraryBuildTargetFrameworkTests                     100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageExtensions_ToMimeString_Tests             100%
+
+Wolfgang.Extensions.Mail.Tests.Snapshots                                                   100%
+  Wolfgang.Extensions.Mail.Tests.Snapshots.MimeSerializationSnapshotTests                  100%
+  Wolfgang.Extensions.Mail.Tests.Snapshots.SnapshotSettings                                100%
+  Wolfgang.Extensions.Mail.Tests.Snapshots.StructuredOutputSnapshotTests                   100%
+
+Wolfgang.Extensions.Mail.Tests.Unit                                                        100%
+  Wolfgang.Extensions.Mail.Tests.Unit.AllocationBudgetTests                                100%
+  Wolfgang.Extensions.Mail.Tests.Unit.AttachmentCollectionExtensionsTests                  100%
+  Wolfgang.Extensions.Mail.Tests.Unit.AttachmentFactoryTests                               100%
+  Wolfgang.Extensions.Mail.Tests.Unit.BuilderAndFactoryContractTests                       100%
+  Wolfgang.Extensions.Mail.Tests.Unit.DocExampleCompilationTests                           100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParseExceptionTests                               100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserAddressListSplitTests                       100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserAdjacentEncodedWordTests                    100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserBodyLineBreakTests                          100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserBoundaryCaseTests                           100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserContractTests                               100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserCustomHeaderTests                           100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserEdgeCaseTests                               100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserEmptyAddressTests                           100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserEncodedDisplayNameTests                     100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserOptionsTests                                100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserQuotedDisplayNameTests                      100%
+  Wolfgang.Extensions.Mail.Tests.Unit.EmlParserTests                                       100%
+  Wolfgang.Extensions.Mail.Tests.Unit.GlobalizationInvarianceTests                         100%
+  Wolfgang.Extensions.Mail.Tests.Unit.InlineHtmlBuilderTests                               100%
+  Wolfgang.Extensions.Mail.Tests.Unit.LibraryBuildTargetFrameworkTests                     100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailAddressCollectionExtensionsTests                 100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailAddressExtensionsTests                           100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageBuilderTests                              100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageExtensions_Clone_Tests                    100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageExtensions_Contract_Tests                 100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageExtensions_ToMimeString_Envelope_Tests    100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageExtensions_ToMimeString_Tests             100%
+  Wolfgang.Extensions.Mail.Tests.Unit.MailMessageExtensions_Validate_Tests                 100%
+  Wolfgang.Extensions.Mail.Tests.Unit.NonSeekableStream                                    100%
+  Wolfgang.Extensions.Mail.Tests.Unit.NonSeekableStreamTests                               100%
+  Wolfgang.Extensions.Mail.Tests.Unit.TestFileHelpers                                      100%
+  Wolfgang.Extensions.Mail.Tests.Unit.TestFileHelpersTests                                 100%

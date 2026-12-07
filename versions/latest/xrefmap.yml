@@ -748,6 +748,12 @@ references:
   isSpec: "True"
   fullName: Wolfgang.Extensions.Mail.MailMessageBuilder.SubjectEncoding
   nameWithType: MailMessageBuilder.SubjectEncoding
+- uid: Wolfgang.Extensions.Mail.MailMessageBuilder.To(System.Net.Mail.MailAddress)
+  name: To(MailAddress)
+  href: api/Wolfgang.Extensions.Mail.MailMessageBuilder.html#Wolfgang_Extensions_Mail_MailMessageBuilder_To_System_Net_Mail_MailAddress_
+  commentId: M:Wolfgang.Extensions.Mail.MailMessageBuilder.To(System.Net.Mail.MailAddress)
+  fullName: Wolfgang.Extensions.Mail.MailMessageBuilder.To(System.Net.Mail.MailAddress)
+  nameWithType: MailMessageBuilder.To(MailAddress)
 - uid: Wolfgang.Extensions.Mail.MailMessageBuilder.To(System.String,System.String)
   name: To(string, string)
   href: api/Wolfgang.Extensions.Mail.MailMessageBuilder.html#Wolfgang_Extensions_Mail_MailMessageBuilder_To_System_String_System_String_
