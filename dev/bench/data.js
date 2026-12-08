@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796665387944,
+  "lastUpdate": 1796700423977,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "BenchmarkDotNet": [
@@ -2280,6 +2280,126 @@ window.BENCHMARK_DATA = {
             "value": 7425.209945678711,
             "unit": "ns",
             "range": "± 155.8411368369507"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com",
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "93e935a10dc69b1aebed39a5e9bed6c0a9d732b2",
+          "message": "chore(pack): advance PackageValidation baseline to 0.4.0 (#492)\n\nThe release is on nuget.org, so the next release validates its API surface\nagainst what actually shipped.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T22:24:36-05:00",
+          "tree_id": "df28318c61961b79294b7cf309ba117470000a58",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/93e935a10dc69b1aebed39a5e9bed6c0a9d732b2"
+        },
+        "date": 1796700421599,
+        "tool": "benchmarkdotnet",
+        "benches": [
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1024)",
+            "value": 1202.5629564921062,
+            "unit": "ns",
+            "range": "± 7.216095044071342"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1024)",
+            "value": 3037.4218839009604,
+            "unit": "ns",
+            "range": "± 13.174497787867699"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBytes(PayloadSizeBytes: 1048576)",
+            "value": 1205.1373564402263,
+            "unit": "ns",
+            "range": "± 17.951897478123776"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.AttachmentFactoryBenchmarks.FromBase64(PayloadSizeBytes: 1048576)",
+            "value": 1948041.46484375,
+            "unit": "ns",
+            "range": "± 16613.703267202993"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 1000)",
+            "value": 3933.0330225626626,
+            "unit": "ns",
+            "range": "± 12.058620122232407"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 1000)",
+            "value": 7306.4875564575195,
+            "unit": "ns",
+            "range": "± 71.62849313034884"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 1000)",
+            "value": 12284.885884602865,
+            "unit": "ns",
+            "range": "± 447.83122455413854"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 1000)",
+            "value": 7157.828152974446,
+            "unit": "ns",
+            "range": "± 89.42642944353688"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParsePlainText(PayloadSizeBytes: 100000)",
+            "value": 63386.41239420573,
+            "unit": "ns",
+            "range": "± 2759.5058004493867"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseMultipartAlternative(PayloadSizeBytes: 100000)",
+            "value": 169506.1486002604,
+            "unit": "ns",
+            "range": "± 3134.3066040553786"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseWithBase64Attachment(PayloadSizeBytes: 100000)",
+            "value": 547766.8873697916,
+            "unit": "ns",
+            "range": "± 42309.78513813286"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.EmlParserBenchmarks.ParseQuotedPrintable(PayloadSizeBytes: 100000)",
+            "value": 399126.3330078125,
+            "unit": "ns",
+            "range": "± 10959.614695789696"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 0)",
+            "value": 14838.762715657553,
+            "unit": "ns",
+            "range": "± 252.51619328749135"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 0)",
+            "value": 2120.4893493652344,
+            "unit": "ns",
+            "range": "± 20.543352022584752"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.ToMimeString(AttachmentSizeKb: 64)",
+            "value": 938915.765625,
+            "unit": "ns",
+            "range": "± 36634.774964015785"
+          },
+          {
+            "name": "Wolfgang.Extensions.Mail.Benchmarks.MimeSerializationBenchmarks.Clone(AttachmentSizeKb: 64)",
+            "value": 9254.967814127604,
+            "unit": "ns",
+            "range": "± 101.4287322346418"
           }
         ]
       }
