@@ -5,7 +5,7 @@
 This repository ships **Wolfgang.Extensions.Mail**, a NuGet library of extension methods and helpers for `System.Net.Mail`: a fluent `MailMessageBuilder`, an EML/MIME parser (`EmlParser`) and serializer (`ToMimeString`), message validation and deep cloning, `AttachmentFactory` with content-type inference, `InlineHtmlBuilder` for inline images, and collection conveniences.
 
 **Repository Type**: Shipping .NET library (single package: `Wolfgang.Extensions.Mail`)
-**Target Frameworks (src)**: net462; netstandard2.0; netstandard2.1; net8.0; net9.0; net10.0
+**Target Frameworks (src)**: net462; netstandard2.0; netstandard2.1; net8.0; net9.0; net10.0; net11.0
 **Test Frameworks**: unit tests span net462–net481 and net5.0–net10.0; integration tests target net8.0–net10.0
 **Primary Language**: C# (`LangVersion` 14 — the codebase uses C# 14 extension members in `MailAddressExtensions`)
 
@@ -20,7 +20,7 @@ This repository ships **Wolfgang.Extensions.Mail**, a NuGet library of extension
 ## Build and Validation
 
 ### Prerequisites
-- .NET SDK 10.0+ (CI tests down-level TFMs; local net10.0 runs are usually sufficient for iteration)
+- .NET 11.0 SDK or later (pinned by `global.json`), a build-tool requirement only: consumers can target any framework the package ships for. CI tests down-level TFMs; local net10.0 runs are usually sufficient for iteration
 
 ### Commands
 ```powershell
