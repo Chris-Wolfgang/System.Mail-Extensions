@@ -16,6 +16,13 @@ variables, so a workflow input or a repository variable can tune them without a 
     SHADOW_LATENCY_TOLERANCE      default 0.20  (median time per operation)
     SHADOW_ALLOCATION_TOLERANCE   default 0.50  (bytes allocated per operation)
     SHADOW_GEN2_TOLERANCE         default 0.50  (gen-2 collections per 1,000 operations)
+    SHADOW_GEN2_MIN_EXTRA         default 8     (absolute floor, in raw gen-2 collections)
+
+Gen-2 counts are small integers: the heavy scenarios run only a handful of operations, so one or
+two extra collections move "gen-2 per 1,000 operations" by tens of percent. A gen-2 regression is
+therefore reported only when the percentage tolerance is exceeded AND the current run made at
+least SHADOW_GEN2_MIN_EXTRA more gen-2 collections than the baseline would have made over the same
+number of operations. Either condition alone is run-to-run noise.
 
 Exit codes: 0 every scenario within tolerance; 1 at least one regression; 2 the inputs are
 unusable (no results, or a scenario missing from one side), which is a broken run, not a finding.
@@ -61,8 +68,16 @@ def load(results_dir: str) -> dict[str, dict[str, float]]:
                 "allocated_bytes": float(memory.get("BytesAllocatedPerOperation") or 0.0),
                 "gen0_per_1000": float(memory.get("Gen0Collections") or 0.0) * 1000.0 / max(1, int(memory.get("TotalOperations") or 1)),
                 "gen2_per_1000": float(memory.get("Gen2Collections") or 0.0) * 1000.0 / max(1, int(memory.get("TotalOperations") or 1)),
+                "gen2_raw": float(memory.get("Gen2Collections") or 0.0),
+                "operations": float(max(1, int(memory.get("TotalOperations") or 1))),
             }
     return scenarios
+
+
+def extra_gen2(current: dict[str, float], baseline: dict[str, float]) -> float:
+    """Gen-2 collections the current run made beyond the baseline's rate over the current run's operations."""
+    expected = baseline["gen2_per_1000"] * current["operations"] / 1000.0
+    return current["gen2_raw"] - expected
 
 
 def delta(current: float, baseline: float) -> float:
@@ -90,6 +105,7 @@ def main() -> int:
         return 2
 
     tolerances = {key: tolerance(variable, default) for key, _, variable, default in METRICS}
+    gen2_floor = tolerance("SHADOW_GEN2_MIN_EXTRA", 8.0)
     lines = [
         "| Scenario | Metric | Baseline | Current | Change | Tolerance |",
         "|---|---|---:|---:|---:|---:|",
@@ -100,11 +116,14 @@ def main() -> int:
         for key, label, _, _ in METRICS:
             change = delta(current[name][key], baseline[name][key])
             limit = tolerances[key]
-            flag = " **REGRESSION**" if change > limit else ""
+            regressed = change > limit
+            if regressed and key == "gen2_per_1000":
+                regressed = extra_gen2(current[name], baseline[name]) >= gen2_floor
+            flag = " **REGRESSION**" if regressed else ""
             lines.append(
                 f"| {name} | {label} | {baseline[name][key]:,.1f} | {current[name][key]:,.1f} | {change:+.1%}{flag} | {limit:.0%} |"
             )
-            if change > limit:
+            if regressed:
                 regressions.append(f"{name}: {label} {change:+.1%} (tolerance {limit:.0%})")
         lines.append(
             f"| {name} | Gen0 / 1k ops (info) | {baseline[name]['gen0_per_1000']:,.1f} | {current[name]['gen0_per_1000']:,.1f} | "
