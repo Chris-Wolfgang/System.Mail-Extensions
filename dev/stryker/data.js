@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797143536882,
+  "lastUpdate": 1797747754870,
   "repoUrl": "https://github.com/Chris-Wolfgang/System.Mail-Extensions",
   "entries": {
     "Mutation score": [
@@ -291,6 +291,33 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/11b267f1e7eb05f9dc88b4360ca5d064e23b99db"
         },
         "date": 1797143530943,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "Mutation score (tests/Wolfgang.Extensions.Mail.Tests.Unit)",
+            "value": 99.65,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "name": "Chris Wolfgang",
+            "username": "Chris-Wolfgang",
+            "email": "210299580+Chris-Wolfgang@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "username": "web-flow",
+            "email": "noreply@github.com"
+          },
+          "id": "4e61fad342352de9676bfcb55df27c6664a35045",
+          "message": "fix(shadow): require an absolute gen-2 floor before flagging a regression (#497)\n\nGen-2 counts in the heavy scenarios are small integers over a handful of\noperations, so one or two extra collections move \"gen-2 per 1k ops\" past\nthe 50 % tolerance. Run 49206636023 flagged ArchiveRoundTrip at +57.5 %\n(10 collections / 9 ops vs 14 / 8 ops) with allocations unchanged, on the\nsame commit 11b267f that passed the five other nights.\n\nA gen-2 regression now also needs at least SHADOW_GEN2_MIN_EXTRA\n(default 8) more raw collections than the baseline rate predicts.\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-16T13:51:20Z",
+          "url": "https://github.com/Chris-Wolfgang/System.Mail-Extensions/commit/4e61fad342352de9676bfcb55df27c6664a35045"
+        },
+        "date": 1797747749728,
         "tool": "customBiggerIsBetter",
         "benches": [
           {
